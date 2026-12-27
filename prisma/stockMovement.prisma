@@ -1,0 +1,15 @@
+model StockMovement {
+  id           Int          @id @default(autoincrement())
+  type         MovementType
+  quantity     Int
+  note         String?
+  billImageUrl String?
+  productId    Int
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  userId       Int
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdAt    DateTime     @default(now())
+
+  @@index([productId, createdAt])
+  @@index([userId])
+}

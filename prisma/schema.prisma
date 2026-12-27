@@ -1,0 +1,9 @@
+// Prisma schema folder entry point. Models and enums live in separate files.
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

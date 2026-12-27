@@ -1,0 +1,13 @@
+model InvoiceItem {
+  id              Int      @id @default(autoincrement())
+  quantity        Int
+  unitPrice       Decimal  @db.Decimal(10, 2)
+  costPriceAtSale Decimal  @db.Decimal(10, 2)
+  invoiceId       Int
+  invoice         Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  productId       Int
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+  @@index([productId])
+}

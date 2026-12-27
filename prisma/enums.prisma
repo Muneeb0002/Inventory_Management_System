@@ -1,0 +1,16 @@
+enum Role {
+  ADMIN
+  CASHIER
+}
+
+enum MovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+enum PaymentMode {
+  CASH
+  ONLINE
+  CREDIT
+}

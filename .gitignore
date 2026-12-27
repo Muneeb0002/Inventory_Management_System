@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Generated Prisma Client
+/generated/prisma/
+
+# Build and test output
+/dist/
+/coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local Prisma skill downloads
+/.agents/skills/
+/.claude/skills/
+/.windsurf/skills/
+/skills-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db

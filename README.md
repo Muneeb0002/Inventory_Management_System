@@ -1,0 +1,154 @@
+# Inventory Management System API
+
+Backend API for inventory, point-of-sale billing, stock movements, and customer credit. The project uses Node.js, TypeScript, Express 5, Prisma ORM 7, and PostgreSQL.
+
+## Requirements
+
+- Node.js 20.19+ (or a version supported by Prisma 7)
+- npm
+- PostgreSQL
+
+## Setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a local `.env` file from the example:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   On Windows PowerShell, use `Copy-Item .env.example .env`.
+
+3. Set `DATABASE_URL` to your PostgreSQL connection string and replace `JWT_SECRET` with a private random value of at least 32 characters. Keep `.env` out of version control.
+
+4. Create the database schema and Prisma Client:
+
+   ```bash
+   npx prisma migrate dev --name init
+   npx prisma generate
+   ```
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+The default port is `5000`. Override it with `PORT` in `.env`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the API with automatic reload |
+| `npm run build` | Compile TypeScript |
+| `npm start` | Start the API with `tsx` |
+| `npm run seed:admin` | Create the initial Admin from `SEED_ADMIN_*` values in `.env` |
+| `npx prisma validate` | Validate all Prisma files in the schema folder |
+| `npx prisma generate` | Generate Prisma Client |
+| `npx prisma migrate dev --name <name>` | Create and apply a development migration |
+
+## Project structure
+
+```text
+src/
+  controllers/   HTTP request validation and responses
+  middleware/    JWT authentication and role checks
+  routes/        Feature routes and central route registration
+  services/      Authentication, user, and health business logic
+  types/         Express request type extensions
+prisma/
+  schema.prisma  Prisma generator and PostgreSQL datasource
+  enums.prisma   Role, MovementType, and PaymentMode
+  user.prisma
+  category.prisma
+  product.prisma
+  stockMovement.prisma
+  customer.prisma
+  invoice.prisma
+  invoiceItem.prisma
+```
+
+Feature request flow is `route → controller → service`. `src/routes/index.ts` mounts feature route modules.
+
+## Authentication and staff API
+
+### Login
+
+`POST /api/auth/login`
+
+Request:
+
+```json
+{
+  "email": "admin@example.com",
+  "password": "your-password"
+}
+```
+
+Successful response includes an 8-hour JWT:
+
+```json
+{
+  "token": "<jwt>",
+  "tokenType": "Bearer",
+  "expiresIn": 28800,
+  "user": {
+    "id": 1,
+    "name": "Admin",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  }
+}
+```
+
+### Create a staff account (Admin only)
+
+`POST /api/users`
+
+Send the JWT in `Authorization: Bearer <jwt>`.
+
+```json
+{
+  "name": "Cashier One",
+  "email": "cashier@example.com",
+  "password": "a-long-password",
+  "role": "CASHIER"
+}
+```
+
+`role` can be `ADMIN` or `CASHIER`; if omitted, it defaults to `CASHIER`. Passwords are stored as bcrypt hashes.
+
+### List staff (Admin only)
+
+`GET /api/users`
+
+Send the JWT in `Authorization: Bearer <jwt>`. The response omits password hashes.
+
+### Authorization behavior
+
+- Missing, invalid, or expired token: `401 Unauthorized`
+- Valid token without the required role: `403 Forbidden`
+- Inactive account: login and authenticated requests are rejected
+- Admin-only operations use the user's current database role, so role changes take effect for existing tokens
+
+### Create the initial Admin
+
+Set `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, and `SEED_ADMIN_PASSWORD` in `.env`. The seed password must be at least 12 characters. Then run:
+
+```bash
+npm run seed:admin
+```
+
+The script creates an `ADMIN` account and stores a bcrypt hash. If that email already belongs to an Admin, the script leaves the existing password unchanged. Use the configured email and password with `POST /api/auth/login`; keep the `.env` file private. There is no public endpoint for creating the initial Admin.
+
+## Health endpoints
+
+- `GET /` — API status message
+- `GET /health` — process health
+- `GET /health/db` — database connectivity

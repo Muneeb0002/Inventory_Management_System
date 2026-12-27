@@ -1,0 +1,9 @@
+model Customer {
+  id            Int       @id @default(autoincrement())
+  name          String
+  phone         String?   @unique
+  creditBalance Decimal   @default(0) @db.Decimal(10, 2)
+  invoices      Invoice[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
