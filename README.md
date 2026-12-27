@@ -60,7 +60,7 @@ src/
   controllers/   HTTP request validation and responses
   middleware/    JWT authentication and role checks
   routes/        Feature routes and central route registration
-  services/      Authentication, user, and health business logic
+  services/      Authentication, user, catalog, and health business logic
   types/         Express request type extensions
 prisma/
   schema.prisma  Prisma generator and PostgreSQL datasource
@@ -146,6 +146,21 @@ npm run seed:admin
 ```
 
 The script creates an `ADMIN` account and stores a bcrypt hash. If that email already belongs to an Admin, the script leaves the existing password unchanged. Use the configured email and password with `POST /api/auth/login`; keep the `.env` file private. There is no public endpoint for creating the initial Admin.
+
+## Catalog API
+
+### Categories
+
+- `POST /api/categories` — create a category with JSON `{ "name": "Beverages" }`.
+- `GET /api/categories` — list categories with product counts.
+
+### Products
+
+- `GET /api/products` — list products. Optional query parameters: `search` searches name, barcode, and SKU; `categoryId` filters by category.
+- `GET /api/products/barcode/:code` — exact barcode lookup; requires an Admin or Cashier Bearer token.
+- `POST /api/products` — Admin only. Send `multipart/form-data` with `name`, `barcode`, `purchaseCost`, `sellingPrice`, `categoryId`, and optional `sku`, `currentStock`, `minThreshold`, and `image` file. Images may be JPEG, PNG, or WebP up to 5 MB. Uploaded image URLs are returned as `/uploads/products/<file>`.
+- `PUT /api/products/:id` — Admin only. Send a JSON object with one or more product fields to update: `name`, `barcode`, `sku`, `purchaseCost`, `sellingPrice`, `currentStock`, `minThreshold`, or `categoryId`.
+- `DELETE /api/products/:id` — Admin only. Products with stock or sales history cannot be deleted and return `409 Conflict`.
 
 ## Health endpoints
 

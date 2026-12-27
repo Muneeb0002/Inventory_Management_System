@@ -2,6 +2,8 @@ import { Router } from "express";
 import type { PrismaClient } from "../../generated/prisma/client";
 import { createHealthController } from "../controllers/health.controller";
 import { createAuthRoutes } from "./auth.routes";
+import { createCategoryRoutes } from "./category.routes";
+import { createProductRoutes } from "./product.routes";
 import { createUserRoutes } from "./user.routes";
 
 export function createRouter(prisma: PrismaClient) {
@@ -13,6 +15,8 @@ export function createRouter(prisma: PrismaClient) {
   router.get("/health/db", healthController.database);
 
   router.use("/api/auth", createAuthRoutes(prisma));
+  router.use("/api/categories", createCategoryRoutes(prisma));
+  router.use("/api/products", createProductRoutes(prisma));
   router.use("/api/users", createUserRoutes(prisma));
 
   return router;
