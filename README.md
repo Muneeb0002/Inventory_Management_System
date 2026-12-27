@@ -170,6 +170,19 @@ All stock routes require an Admin Bearer token.
 - `POST /api/stock/adjust` — Decrease stock and add an `ADJUSTMENT` audit entry in one transaction. Send JSON with `productId`, positive integer `quantity`, and a required `note` (for example, `Damaged` or `Expired`). It returns `409 Conflict` if the requested quantity is greater than current stock.
 - `GET /api/stock/movements` — Return the stock audit log, including movement type, quantity, timestamp, bill image URL, user, and product. Optional filters: `productId` and `type` (`IN`, `OUT`, or `ADJUSTMENT`).
 
+## POS and customer credit API
+
+Invoice and customer routes require an Admin or Cashier Bearer token, except credit repayment, which is Admin only.
+
+- `POST /api/invoices` — Create a bill with `paymentMode` (`CASH`, `ONLINE`, or `CREDIT`), optional `customerId`, and `items` containing `productId` and positive integer `quantity`. The API reads prices and costs from the product catalog, calculates the total, snapshots both prices, decrements stock, and writes `OUT` movements in one transaction. Credit invoices require a customer and increase that customer's `creditBalance` by the invoice total.
+- `GET /api/invoices` — List invoice history with cashier, customer, items, and product details.
+- `GET /api/invoices/:id` — Return one receipt with its item price and cost snapshots.
+- `GET /api/customers` — List customers and their current credit balances.
+- `POST /api/customers` — Create a customer with JSON `{ "name": "Customer Name", "phone": "+123456789" }`; phone is optional and unique when supplied.
+- `POST /api/customers/:id/pay-credit` — Admin only. Send JSON `{ "amount": 5.00 }` to reduce the outstanding balance. Amount must be positive and cannot exceed the balance.
+
+Invoice creation and repayment use transactions and guard against overselling or reducing a customer's balance below zero.
+
 ## Health endpoints
 
 - `GET /` — API status message
