@@ -21,14 +21,11 @@ const productFields = {
   sku: optionalSku,
   purchaseCost: z.coerce.number().finite().min(0),
   sellingPrice: z.coerce.number().finite().min(0),
-  currentStock: z.coerce.number().int().min(0),
   minThreshold: z.coerce.number().int().min(0),
   categoryId: z.coerce.number().int().positive(),
 };
-
 const createProductSchema = z.object({
   ...productFields,
-  currentStock: productFields.currentStock.default(0),
   minThreshold: productFields.minThreshold.default(0),
 });
 const updateProductSchema = z.object(productFields).partial();
@@ -81,6 +78,7 @@ export function createProductController(productService: ProductService) {
     try {
       const product = await productService.create({
         ...parsed.data,
+        currentStock: 0,
         ...(request.file ? { imageUrl: `/uploads/products/${request.file.filename}` } : {}),
       });
       response.status(201).json({ product });

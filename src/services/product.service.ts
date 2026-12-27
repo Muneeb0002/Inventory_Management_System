@@ -71,7 +71,6 @@ export function createProductService(prisma: PrismaClient) {
       sku?: string | null | undefined;
       purchaseCost?: number | undefined;
       sellingPrice?: number | undefined;
-      currentStock?: number | undefined;
       minThreshold?: number | undefined;
       categoryId?: number | undefined;
     }) {

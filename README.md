@@ -158,9 +158,17 @@ The script creates an `ADMIN` account and stores a bcrypt hash. If that email al
 
 - `GET /api/products` — list products. Optional query parameters: `search` searches name, barcode, and SKU; `categoryId` filters by category.
 - `GET /api/products/barcode/:code` — exact barcode lookup; requires an Admin or Cashier Bearer token.
-- `POST /api/products` — Admin only. Send `multipart/form-data` with `name`, `barcode`, `purchaseCost`, `sellingPrice`, `categoryId`, and optional `sku`, `currentStock`, `minThreshold`, and `image` file. Images may be JPEG, PNG, or WebP up to 5 MB. Uploaded image URLs are returned as `/uploads/products/<file>`.
-- `PUT /api/products/:id` — Admin only. Send a JSON object with one or more product fields to update: `name`, `barcode`, `sku`, `purchaseCost`, `sellingPrice`, `currentStock`, `minThreshold`, or `categoryId`.
+- `POST /api/products` — Admin only. Send `multipart/form-data` with `name`, `barcode`, `purchaseCost`, `sellingPrice`, `categoryId`, and optional `sku`, `minThreshold`, and `image` file. New products start at zero stock; use the stock-in endpoint to add inventory. Images may be JPEG, PNG, or WebP up to 5 MB. Uploaded image URLs are returned as `/uploads/products/<file>`.
+- `PUT /api/products/:id` — Admin only. Send a JSON object with one or more product fields to update: `name`, `barcode`, `sku`, `purchaseCost`, `sellingPrice`, `minThreshold`, or `categoryId`.
 - `DELETE /api/products/:id` — Admin only. Products with stock or sales history cannot be deleted and return `409 Conflict`.
+
+## Stock API
+
+All stock routes require an Admin Bearer token.
+
+- `POST /api/stock/in` — Increase stock and add an `IN` audit entry in one transaction. Send JSON or `multipart/form-data` with `productId`, positive integer `quantity`, optional `note`, and optional `billImage` file. Bill images may be JPEG, PNG, or WebP up to 5 MB.
+- `POST /api/stock/adjust` — Decrease stock and add an `ADJUSTMENT` audit entry in one transaction. Send JSON with `productId`, positive integer `quantity`, and a required `note` (for example, `Damaged` or `Expired`). It returns `409 Conflict` if the requested quantity is greater than current stock.
+- `GET /api/stock/movements` — Return the stock audit log, including movement type, quantity, timestamp, bill image URL, user, and product. Optional filters: `productId` and `type` (`IN`, `OUT`, or `ADJUSTMENT`).
 
 ## Health endpoints
 
