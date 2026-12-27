@@ -35,5 +35,17 @@ export function createAuthMiddleware(authService: AuthService) {
     next();
   };
 
-  return { verifyJWT, requireRole };
+  const requireAnyRole = (...roles: Role[]): RequestHandler => (request, response, next) => {
+    if (!request.auth) {
+      response.status(401).json({ message: "Authentication is required" });
+      return;
+    }
+    if (!roles.includes(request.auth.role)) {
+      response.status(403).json({ message: "You do not have permission to perform this action" });
+      return;
+    }
+    next();
+  };
+
+  return { verifyJWT, requireRole, requireAnyRole };
 }

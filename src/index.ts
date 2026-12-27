@@ -3,6 +3,7 @@ import compression from "compression";
 import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
+import { resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { createRouter } from "./routes";
@@ -30,6 +31,7 @@ app.use(helmet());
 app.use(compression());
 app.use(morgan("dev"));
 app.use(express.json({ limit: "1mb" }));
+app.use("/uploads", express.static(resolve(process.cwd(), "uploads")));
 app.use("/", createRouter(prisma));
 
 async function startServer() {
