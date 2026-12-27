@@ -183,6 +183,13 @@ Invoice and customer routes require an Admin or Cashier Bearer token, except cre
 
 Invoice creation and repayment use transactions and guard against overselling or reducing a customer's balance below zero.
 
+## Dashboard API
+
+Both dashboard routes require an Admin Bearer token.
+
+- `GET /api/dashboard/low-stock` — Return products whose `currentStock` is less than or equal to `minThreshold`, including category details.
+- `GET /api/dashboard/daily-summary` — Return today's invoice count and revenue, estimated profit from saved sale-time price/cost snapshots, top five products by quantity sold, and the current total outstanding customer credit. The report's business day uses `Asia/Karachi`; credit is the current outstanding balance across customers.
+
 ## Health endpoints
 
 - `GET /` — API status message
